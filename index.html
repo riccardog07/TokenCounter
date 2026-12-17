@@ -361,14 +361,14 @@
     .bar-chart {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 9px;
       flex: 1;
       justify-content: center;
     }
 
     .bar-row {
       display: grid;
-      grid-template-columns: 112px 1fr 124px;
+      grid-template-columns: 120px 1fr 124px;
       align-items: center;
       gap: 14px;
       cursor: pointer;
@@ -376,13 +376,13 @@
 
     @media (max-width: 560px) {
       .bar-row {
-        grid-template-columns: 94px 1fr 104px;
+        grid-template-columns: 102px 1fr 104px;
         gap: 10px;
       }
     }
 
     .bar-name {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--muted);
       text-align: right;
@@ -396,16 +396,16 @@
     }
 
     .bar-track {
-      height: 28px;
+      height: 22px;
       width: 100%;
       background: rgba(148, 163, 184, 0.08);
-      border-radius: 8px;
+      border-radius: 7px;
       overflow: hidden;
     }
 
     .bar-fill {
       height: 100%;
-      border-radius: 8px;
+      border-radius: 7px;
       transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
     }
 
@@ -554,15 +554,18 @@
     const TOTAL_EUR = USED_MODELS.reduce((s, m) => s + m.eur, 0);
 
     const RANK_MODELS = [
-      { name: "GPT 6.3 Luna",  inUsd: 0.10, cacheUsd: 0.01,  outUsd: 0.50,  color: "#34d399" },
-      { name: "Hydrogen",      inUsd: 1.50, cacheUsd: 0.075, outUsd: 7.50,  color: "#22d3ee" },
-      { name: "GPT 6.3 Sol",   inUsd: 2.00, cacheUsd: 0.10,  outUsd: 10.00, color: "#38bdf8" },
-      { name: "Sonnet 5.5",    inUsd: 2.00, cacheUsd: 0.10,  outUsd: 10.00, color: "#fbbf24" },
-      { name: "Neon",          inUsd: 3.00, cacheUsd: 0.15,  outUsd: 15.00, color: "#818cf8" },
-      { name: "Carbon",        inUsd: 4.00, cacheUsd: 0.20,  outUsd: 20.00, color: "#c084fc" },
-      { name: "Opus 5.5",      inUsd: 4.00, cacheUsd: 0.20,  outUsd: 20.00, color: "#f472b6" },
-      { name: "Fable 5.2",     inUsd: 8.00, cacheUsd: 0.20,  outUsd: 40.00, color: "#fb7185" },
-      { name: "GPT 6.3 Astra", inUsd: 8.00, cacheUsd: 0.40,  outUsd: 40.00, color: "#f43f5e" }
+      { name: "GPT 6.3 Luna",    inUsd: 0.10, cacheUsd: 0.01,  outUsd: 0.50,  color: "#34d399" },
+      { name: "DeepSeek V4 Pro", inUsd: 1.32, cacheUsd: 0.044, outUsd: 3.96,  color: "#2dd4bf" },
+      { name: "GPT 6.1 Terra",   inUsd: 1.00, cacheUsd: 0.05,  outUsd: 5.00,  color: "#10b981" },
+      { name: "Grok 4.7",        inUsd: 2.00, cacheUsd: 0.50,  outUsd: 6.00,  color: "#94a3b8" },
+      { name: "Hydrogen",        inUsd: 1.50, cacheUsd: 0.075, outUsd: 7.50,  color: "#22d3ee" },
+      { name: "GPT 6.3 Sol",     inUsd: 2.00, cacheUsd: 0.10,  outUsd: 10.00, color: "#38bdf8" },
+      { name: "Sonnet 5.5",      inUsd: 2.00, cacheUsd: 0.10,  outUsd: 10.00, color: "#fbbf24" },
+      { name: "Neon",            inUsd: 3.00, cacheUsd: 0.15,  outUsd: 15.00, color: "#818cf8" },
+      { name: "Carbon",          inUsd: 4.00, cacheUsd: 0.20,  outUsd: 20.00, color: "#c084fc" },
+      { name: "Opus 5.5",        inUsd: 4.00, cacheUsd: 0.20,  outUsd: 20.00, color: "#f472b6" },
+      { name: "Fable 5.2",       inUsd: 8.00, cacheUsd: 0.20,  outUsd: 40.00, color: "#fb7185" },
+      { name: "GPT 6.3 Astra",   inUsd: 8.00, cacheUsd: 0.40,  outUsd: 40.00, color: "#f43f5e" }
     ].map((m) => ({
       ...m,
       inEur: m.inUsd * EUR,
