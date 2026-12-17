@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>&#8203;</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: rgba(17, 24, 39, 0.58);
+      --surface-2: rgba(30, 41, 59, 0.45);
+      --border: rgba(148, 163, 184, 0.12);
+      --border-hover: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(56, 189, 248, 0.13), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 85% 100%, rgba(168, 85, 247, 0.10), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 15% 90%, rgba(16, 185, 129, 0.08), transparent 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 44px 24px 36px;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 44px;
+    }
+
+    /* Center Hero */
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-pre {
+      font-size: clamp(18px, 2.4vw, 26px);
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+    }
+
+    .big-number {
+      font-size: clamp(48px, 9.5vw, 118px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 0.98;
+      background: linear-gradient(180deg, #ffffff 25%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      user-select: all;
+      filter: drop-shadow(0 12px 36px rgba(56, 189, 248, 0.14));
+    }
+
+    .hero-post {
+      font-size: clamp(18px, 2.4vw, 26px);
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: lowercase;
+      margin-top: 8px;
+    }
+
+    /* Bigger input (cache), input, output row */
+    .breakdown {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px 36px;
+      padding: 16px 32px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .bd-item {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: clamp(15px, 1.8vw, 19px);
+    }
+
+    .bd-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .bd-val {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .bd-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      align-self: center;
+    }
+
+    /* Euro Total */
+    .euro-wrap {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .euro-amount {
+      font-size: clamp(34px, 5vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #34d399, #38bdf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .euro-caption {
+      font-size: 13.5px;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    /* Bottom 2-column grid */
+    .bottom-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 26px 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg button.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+    }
+
+    /* Pie Chart (fixed centering — no transform-origin conflict) */
+    .pie-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .pie-svg-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pie-svg {
+      width: 220px;
+      height: 220px;
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .pie-slice {
+      cursor: pointer;
+      transition: stroke-width 0.18s ease, opacity 0.18s ease;
+    }
+
+    .pie-slice:hover {
+      stroke-width: 31;
+    }
+
+    .pie-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .pie-center-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .pie-center-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      max-width: 120px;
+    }
+
+    .pie-legend {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .legend-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .legend-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .legend-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .legend-metrics {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-tok {
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+    }
+
+    .pill-eur {
+      background: rgba(52, 211, 153, 0.12);
+      color: #34d399;
+    }
+
+    /* Simple Solid Full-Bar Chart (Right) */
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 124px;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 560px) {
+      .bar-row {
+        grid-template-columns: 94px 1fr 104px;
+        gap: 10px;
+      }
+    }
+
+    .bar-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .bar-row:hover .bar-name,
+    .bar-row.active .bar-name {
+      color: var(--text);
+    }
+
+    .bar-track {
+      height: 28px;
+      width: 100%;
+      background: rgba(148, 163, 184, 0.08);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+    }
+
+    .bar-row:hover .bar-fill,
+    .bar-row.active .bar-fill {
+      filter: brightness(1.15);
+    }
+
+    .bar-row.active .bar-track {
+      outline: 1.5px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .bar-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .bar-val span {
+      color: var(--subtle);
+      font-weight: 500;
+    }
+
+    /* Footer */
+    .footer-note {
+      font-size: 13px;
+      color: var(--subtle);
+      text-align: center;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <!-- Center Hero -->
+    <section class="hero">
+      <div class="hero-pre">Riccardo ha usato</div>
+      <div class="big-number mono" id="bigNumber">0</div>
+      <div class="hero-post">token</div>
+
+      <div class="breakdown">
+        <div class="bd-item">
+          <span class="bd-dot" style="background:#34d399"></span>
+          <span class="bd-label">input (cache)</span>
+          <span class="bd-val mono">263.593.912</span>
+        </div>
+        <div class="bd-item">
+          <span class="bd-dot" style="background:#38bdf8"></span>
+          <span class="bd-label">input</span>
+          <span class="bd-val mono">17.203.378</span>
+        </div>
+        <div class="bd-item">
+          <span class="bd-dot" style="background:#c084fc"></span>
+          <span class="bd-label">output</span>
+          <span class="bd-val mono">2.972.235</span>
+        </div>
+      </div>
+
+      <div class="euro-wrap">
+        <div class="euro-amount mono" id="euroAmount">€ 84,23</div>
+        <div class="euro-caption" id="euroCaption">Mix reale usato</div>
+      </div>
+    </section>
+
+    <!-- Bottom Grid: Pie (left) + Simple Solid Bar Chart (right) -->
+    <section class="bottom-grid">
+      <!-- Left: Pie Chart of models actually used -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Modelli usati</div>
+            <div class="panel-sub">% sul totale in token e in euro</div>
+          </div>
+          <div class="seg" id="pieMode">
+            <button data-mode="tokens" class="active">% Token</button>
+            <button data-mode="euro">% Euro</button>
+          </div>
+        </div>
+
+        <div class="pie-area">
+          <div class="pie-svg-wrap">
+            <svg class="pie-svg" viewBox="0 0 220 220" id="pieSvg"></svg>
+            <div class="pie-center">
+              <div class="pie-center-val mono" id="pieCenterVal">209,5M</div>
+              <div class="pie-center-lbl" id="pieCenterLbl">token totali</div>
+            </div>
+          </div>
+          <div class="pie-legend" id="pieLegend"></div>
+        </div>
+      </div>
+
+      <!-- Right: Simple solid horizontal bar chart per 1M tokens -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Prezzi per 1M token</div>
+            <div class="panel-sub">Input / Output (€ per milione) · clicca per stimare il totale</div>
+          </div>
+        </div>
+
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+    </section>
+
+    <footer class="footer-note">Contatore iniziato il 11/12/2026</footer>
+  </main>
+
+  <script>
+    const TOTAL = 283769525;
+    const TOK = {
+      cache: 263593912,
+      input: 17203378,
+      output: 2972235
+    };
+    const EUR = 0.92;
+
+    const USED_MODELS = [
+      {
+        name: "Gemini 4 Neon",
+        tokens: 211374269,
+        eur: ((8369306 / 1e6) * 3.00 + (201600344 / 1e6) * 0.15 + (1404619 / 1e6) * 15.00) * EUR,
+        color: "#818cf8"
+      },
+      {
+        name: "Gemini 3.8 Flash",
+        tokens: 37516689,
+        eur: ((4317241 / 1e6) * 0.75 + (32155811 / 1e6) * 0.0375 + (1043637 / 1e6) * 3.75) * EUR,
+        color: "#38bdf8"
+      },
+      {
+        name: "Gemini 3.8 Flash (tiered)",
+        tokens: 32717173,
+        eur: ((4283283 / 1e6) * 0.75 + (27926268 / 1e6) * 0.0375 + (507622 / 1e6) * 3.75) * EUR,
+        color: "#34d399"
+      },
+      {
+        name: "Gemini 4 Hydrogen",
+        tokens: 2161394,
+        eur: ((233548 / 1e6) * 1.50 + (1911489 / 1e6) * 0.075 + (16357 / 1e6) * 7.50) * EUR,
+        color: "#22d3ee"
+      }
+    ];
+
+    const TOTAL_EUR = USED_MODELS.reduce((s, m) => s + m.eur, 0);
+
+    const RANK_MODELS = [
+      { name: "GPT 6.3 Luna",  inUsd: 0.10, cacheUsd: 0.01,  outUsd: 0.50,  color: "#34d399" },
+      { name: "Hydrogen",      inUsd: 1.50, cacheUsd: 0.075, outUsd: 7.50,  color: "#22d3ee" },
+      { name: "GPT 6.3 Sol",   inUsd: 2.00, cacheUsd: 0.10,  outUsd: 10.00, color: "#38bdf8" },
+      { name: "Sonnet 5.5",    inUsd: 2.00, cacheUsd: 0.10,  outUsd: 10.00, color: "#fbbf24" },
+      { name: "Neon",          inUsd: 3.00, cacheUsd: 0.15,  outUsd: 15.00, color: "#818cf8" },
+      { name: "Carbon",        inUsd: 4.00, cacheUsd: 0.20,  outUsd: 20.00, color: "#c084fc" },
+      { name: "Opus 5.5",      inUsd: 4.00, cacheUsd: 0.20,  outUsd: 20.00, color: "#f472b6" },
+      { name: "Fable 5.2",     inUsd: 8.00, cacheUsd: 0.20,  outUsd: 40.00, color: "#fb7185" },
+      { name: "GPT 6.3 Astra", inUsd: 8.00, cacheUsd: 0.40,  outUsd: 40.00, color: "#f43f5e" }
+    ].map((m) => ({
+      ...m,
+      inEur: m.inUsd * EUR,
+      outEur: m.outUsd * EUR,
+      totalEur: (
+        (TOK.input / 1e6) * m.inUsd +
+        (TOK.cache / 1e6) * m.cacheUsd +
+        (TOK.output / 1e6) * m.outUsd
+      ) * EUR
+    }));
+
+    const fmtEur = (v) => "€ " + v.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtShort = (v) => v.toFixed(2).replace(".", ",");
+    const fmtM = (n) => (n / 1e6).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + "M";
+
+    // Animate big number on load
+    const bigEl = document.getElementById("bigNumber");
+    const t0 = performance.now();
+    function tick(now) {
+      const p = Math.min(1, (now - t0) / 850);
+      const eased = 1 - Math.pow(1 - p, 3);
+      bigEl.textContent = Math.round(TOTAL * eased).toLocaleString("it-IT");
+      if (p < 1) requestAnimationFrame(tick);
+      else bigEl.textContent = TOTAL.toLocaleString("it-IT");
+    }
+    requestAnimationFrame(tick);
+
+    // --- PIE CHART ---
+    let pieMode = "tokens";
+    const pieSvg = document.getElementById("pieSvg");
+    const pieLegend = document.getElementById("pieLegend");
+    const pieCenterVal = document.getElementById("pieCenterVal");
+    const pieCenterLbl = document.getElementById("pieCenterLbl");
+
+    function renderPie(hoverIdx = -1) {
+      const cx = 110, cy = 110, r = 80;
+      const circ = 2 * Math.PI * r;
+      const totalVal = pieMode === "tokens" ? TOTAL : TOTAL_EUR;
+      let acc = 0;
+
+      pieSvg.innerHTML =
+        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="26"></circle>` +
+        USED_MODELS.map((m, i) => {
+          const val = pieMode === "tokens" ? m.tokens : m.eur;
+          const frac = val / totalVal;
+          const dash = frac * circ;
+          const gap = 3;
+          const strokeLen = Math.max(0, dash - gap);
+          const slice = `
+            <circle
+              class="pie-slice"
+              data-idx="${i}"
+              cx="${cx}" cy="${cy}" r="${r}"
+              fill="none"
+              stroke="${m.color}"
+              stroke-width="${hoverIdx === i ? 31 : 26}"
+              stroke-dasharray="${strokeLen.toFixed(2)} ${(circ - strokeLen).toFixed(2)}"
+              stroke-dashoffset="${(-acc).toFixed(2)}"
+              opacity="${hoverIdx === -1 || hoverIdx === i ? 1 : 0.35}"
+            ></circle>
+          `;
+          acc += dash;
+          return slice;
+        }).join("");
+
+      if (hoverIdx >= 0) {
+        const m = USED_MODELS[hoverIdx];
+        const pct = pieMode === "tokens" ? (m.tokens / TOTAL) * 100 : (m.eur / TOTAL_EUR) * 100;
+        pieCenterVal.textContent = pct.toFixed(1).replace(".", ",") + "%";
+        pieCenterLbl.textContent = m.name;
+      } else {
+        pieCenterVal.textContent = pieMode === "tokens" ? "283,8M" : fmtEur(TOTAL_EUR);
+        pieCenterLbl.textContent = pieMode === "tokens" ? "token totali" : "spesa reale";
+      }
+
+      pieLegend.innerHTML = USED_MODELS.map((m, i) => {
+        const pctTok = (m.tokens / TOTAL) * 100;
+        const pctEur = (m.eur / TOTAL_EUR) * 100;
+        return `
+          <div class="legend-card" data-idx="${i}">
+            <div class="legend-left">
+              <span class="legend-swatch" style="background:${m.color}"></span>
+              <div>
+                <div class="legend-name">${m.name}</div>
+                <div class="legend-sub mono">${fmtM(m.tokens)} · ${fmtEur(m.eur)}</div>
+              </div>
+            </div>
+            <div class="legend-metrics mono">
+              <span class="pill pill-tok">${pctTok.toFixed(1).replace(".", ",")}% tok</span>
+              <span class="pill pill-eur">${pctEur.toFixed(1).replace(".", ",")}% €</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("pieMode").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      pieMode = btn.dataset.mode;
+      document.querySelectorAll("#pieMode button").forEach((b) => b.classList.toggle("active", b === btn));
+      renderPie();
+    });
+
+    pieSvg.addEventListener("mouseover", (e) => {
+      const s = e.target.closest(".pie-slice");
+      if (s) renderPie(Number(s.dataset.idx));
+    });
+    pieSvg.addEventListener("mouseleave", () => renderPie(-1));
+    pieLegend.addEventListener("mouseover", (e) => {
+      const c = e.target.closest(".legend-card");
+      if (c) renderPie(Number(c.dataset.idx));
+    });
+    pieLegend.addEventListener("mouseleave", () => renderPie(-1));
+
+    // --- SIMPLE SOLID BAR CHART (RIGHT) ---
+    const euroAmount = document.getElementById("euroAmount");
+    const euroCaption = document.getElementById("euroCaption");
+    const barChart = document.getElementById("barChart");
+    const maxOut = Math.max(...RANK_MODELS.map((m) => m.outEur));
+    let selectedIdx = -1;
+
+    function renderBars() {
+      barChart.innerHTML = RANK_MODELS.map((m, i) => {
+        const pct = Math.max(3, (m.outEur / maxOut) * 100);
+        return `
+          <div class="bar-row ${selectedIdx === i ? "active" : ""}" data-idx="${i}">
+            <div class="bar-name">${m.name}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${m.color};"></div>
+            </div>
+            <div class="bar-val mono">€${fmtShort(m.inEur)} <span>/</span> €${fmtShort(m.outEur)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    barChart.addEventListener("click", (e) => {
+      const row = e.target.closest(".bar-row");
+      if (!row) return;
+      const idx = Number(row.dataset.idx);
+      if (selectedIdx === idx) {
+        selectedIdx = -1;
+        euroAmount.textContent = fmtEur(TOTAL_EUR);
+        euroCaption.textContent = "Mix reale usato";
+      } else {
+        selectedIdx = idx;
+        const m = RANK_MODELS[idx];
+        euroAmount.textContent = fmtEur(m.totalEur);
+        euroCaption.textContent = `Stima con 100% ${m.name}`;
+      }
+      renderBars();
+    });
+
+    euroAmount.textContent = fmtEur(TOTAL_EUR);
+    renderPie();
+    renderBars();
+  </script>
+</body>
+</html>
