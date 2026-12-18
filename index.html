@@ -452,22 +452,22 @@
         <div class="bd-item">
           <span class="bd-dot" style="background:#34d399"></span>
           <span class="bd-label">input (cache)</span>
-          <span class="bd-val mono">263.593.912</span>
+          <span class="bd-val mono">326.747.279</span>
         </div>
         <div class="bd-item">
           <span class="bd-dot" style="background:#38bdf8"></span>
           <span class="bd-label">input</span>
-          <span class="bd-val mono">17.203.378</span>
+          <span class="bd-val mono">19.997.518</span>
         </div>
         <div class="bd-item">
           <span class="bd-dot" style="background:#c084fc"></span>
           <span class="bd-label">output</span>
-          <span class="bd-val mono">2.972.235</span>
+          <span class="bd-val mono">3.238.046</span>
         </div>
       </div>
 
       <div class="euro-wrap">
-        <div class="euro-amount mono" id="euroAmount">€ 84,23</div>
+        <div class="euro-amount mono" id="euroAmount">€ 104,33</div>
         <div class="euro-caption" id="euroCaption">Mix reale usato</div>
       </div>
     </section>
@@ -516,19 +516,19 @@
   </main>
 
   <script>
-    const TOTAL = 283769525;
+    const TOTAL = 349982843;
     const TOK = {
-      cache: 263593912,
-      input: 17203378,
-      output: 2972235
+      cache: 326747279,
+      input: 19997518,
+      output: 3238046
     };
     const EUR = 0.92;
 
     const USED_MODELS = [
       {
         name: "Gemini 4 Neon",
-        tokens: 211374269,
-        eur: ((8369306 / 1e6) * 3.00 + (201600344 / 1e6) * 0.15 + (1404619 / 1e6) * 15.00) * EUR,
+        tokens: 277587587,
+        eur: ((11163446 / 1e6) * 3.00 + (264753711 / 1e6) * 0.15 + (1670430 / 1e6) * 15.00) * EUR,
         color: "#818cf8"
       },
       {
@@ -637,7 +637,7 @@
         pieCenterVal.textContent = pct.toFixed(1).replace(".", ",") + "%";
         pieCenterLbl.textContent = m.name;
       } else {
-        pieCenterVal.textContent = pieMode === "tokens" ? "283,8M" : fmtEur(TOTAL_EUR);
+        pieCenterVal.textContent = pieMode === "tokens" ? "350,0M" : fmtEur(TOTAL_EUR);
         pieCenterLbl.textContent = pieMode === "tokens" ? "token totali" : "spesa reale";
       }
 
