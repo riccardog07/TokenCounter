@@ -452,22 +452,22 @@
         <div class="bd-item">
           <span class="bd-dot" style="background:#34d399"></span>
           <span class="bd-label">input (cache)</span>
-          <span class="bd-val mono">342.886.310</span>
+          <span class="bd-val mono">342.956.464</span>
         </div>
         <div class="bd-item">
           <span class="bd-dot" style="background:#38bdf8"></span>
           <span class="bd-label">input</span>
-          <span class="bd-val mono">21.847.852</span>
+          <span class="bd-val mono">21.903.594</span>
         </div>
         <div class="bd-item">
           <span class="bd-dot" style="background:#c084fc"></span>
           <span class="bd-label">output</span>
-          <span class="bd-val mono">3.498.903</span>
+          <span class="bd-val mono">3.519.009</span>
         </div>
       </div>
 
       <div class="euro-wrap">
-        <div class="euro-amount mono" id="euroAmount">€ 113,05</div>
+        <div class="euro-amount mono" id="euroAmount">€ 113,34</div>
         <div class="euro-caption" id="euroCaption">Mix reale usato</div>
       </div>
     </section>
@@ -491,7 +491,7 @@
           <div class="pie-svg-wrap">
             <svg class="pie-svg" viewBox="0 0 220 220" id="pieSvg"></svg>
             <div class="pie-center">
-              <div class="pie-center-val mono" id="pieCenterVal">368,2M</div>
+              <div class="pie-center-val mono" id="pieCenterVal">368,4M</div>
               <div class="pie-center-lbl" id="pieCenterLbl">token totali</div>
             </div>
           </div>
@@ -516,19 +516,19 @@
   </main>
 
   <script>
-    const TOTAL = 368233065;
+    const TOTAL = 368379067;
     const TOK = {
-      cache: 342886310,
-      input: 21847852,
-      output: 3498903
+      cache: 342956464,
+      input: 21903594,
+      output: 3519009
     };
     const EUR = 0.92;
 
     const USED_MODELS = [
       {
         name: "Gemini 4 Neon",
-        tokens: 291479967,
-        eur: ((12240120 / 1e6) * 3.00 + (277439642 / 1e6) * 0.15 + (1800205 / 1e6) * 15.00) * EUR,
+        tokens: 291520462,
+        eur: ((12258625 / 1e6) * 3.00 + (277455020 / 1e6) * 0.15 + (1806817 / 1e6) * 15.00) * EUR,
         color: "#818cf8"
       },
       {
@@ -545,8 +545,8 @@
       },
       {
         name: "Gemini 4 Helium",
-        tokens: 3541459,
-        eur: ((662498 / 1e6) * 1.50 + (2765884 / 1e6) * 0.075 + (113077 / 1e6) * 7.50) * EUR,
+        tokens: 3646966,
+        eur: ((699735 / 1e6) * 1.50 + (2820660 / 1e6) * 0.075 + (126571 / 1e6) * 7.50) * EUR,
         color: "#f59e0b"
       },
       {
@@ -643,7 +643,7 @@
         pieCenterVal.textContent = pct.toFixed(1).replace(".", ",") + "%";
         pieCenterLbl.textContent = m.name;
       } else {
-        pieCenterVal.textContent = pieMode === "tokens" ? "368,2M" : fmtEur(TOTAL_EUR);
+        pieCenterVal.textContent = pieMode === "tokens" ? "368,4M" : fmtEur(TOTAL_EUR);
         pieCenterLbl.textContent = pieMode === "tokens" ? "token totali" : "spesa reale";
       }
 
