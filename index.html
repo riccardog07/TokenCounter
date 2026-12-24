@@ -49,6 +49,49 @@
       gap: 44px;
     }
 
+    /* Device Switcher */
+    .device-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 18px;
+    }
+
+    .device-switch button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .device-switch button:hover {
+      color: var(--text);
+    }
+
+    .device-switch button.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
+    }
+
+    .device-badge {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.78;
+    }
+
     /* Center Hero */
     .hero {
       text-align: center;
@@ -224,7 +267,7 @@
       color: #38bdf8;
     }
 
-    /* Pie Chart (fixed centering — no transform-origin conflict) */
+    /* Pie Chart */
     .pie-area {
       display: flex;
       flex-direction: column;
@@ -444,6 +487,18 @@
   <main class="wrap">
     <!-- Center Hero -->
     <section class="hero">
+      <div class="device-switch" id="deviceSwitch">
+        <button data-device="all" class="active">
+          Tutti <span class="device-badge mono" id="badgeAll"></span>
+        </button>
+        <button data-device="desktop">
+          Desktop <span class="device-badge mono" id="badgeDesktop"></span>
+        </button>
+        <button data-device="laptop">
+          Laptop <span class="device-badge mono" id="badgeLaptop"></span>
+        </button>
+      </div>
+
       <div class="hero-pre">Riccardo ha usato</div>
       <div class="big-number mono" id="bigNumber">0</div>
       <div class="hero-post">token</div>
@@ -452,22 +507,22 @@
         <div class="bd-item">
           <span class="bd-dot" style="background:#34d399"></span>
           <span class="bd-label">input (cache)</span>
-          <span class="bd-val mono">342.956.464</span>
+          <span class="bd-val mono" id="valCache">0</span>
         </div>
         <div class="bd-item">
           <span class="bd-dot" style="background:#38bdf8"></span>
           <span class="bd-label">input</span>
-          <span class="bd-val mono">21.903.594</span>
+          <span class="bd-val mono" id="valInput">0</span>
         </div>
         <div class="bd-item">
           <span class="bd-dot" style="background:#c084fc"></span>
           <span class="bd-label">output</span>
-          <span class="bd-val mono">3.519.009</span>
+          <span class="bd-val mono" id="valOutput">0</span>
         </div>
       </div>
 
       <div class="euro-wrap">
-        <div class="euro-amount mono" id="euroAmount">€ 113,34</div>
+        <div class="euro-amount mono" id="euroAmount">€ 0,00</div>
         <div class="euro-caption" id="euroCaption">Mix reale usato</div>
       </div>
     </section>
@@ -491,7 +546,7 @@
           <div class="pie-svg-wrap">
             <svg class="pie-svg" viewBox="0 0 220 220" id="pieSvg"></svg>
             <div class="pie-center">
-              <div class="pie-center-val mono" id="pieCenterVal">368,4M</div>
+              <div class="pie-center-val mono" id="pieCenterVal">0M</div>
               <div class="pie-center-lbl" id="pieCenterLbl">token totali</div>
             </div>
           </div>
@@ -512,54 +567,172 @@
       </div>
     </section>
 
-    <footer class="footer-note">Contatore iniziato il 11/12/2026</footer>
+    <footer class="footer-note" id="footerNote">Contatore iniziato il 11/12/2026</footer>
   </main>
 
   <script>
-    const TOTAL = 368379067;
-    const TOK = {
-      cache: 342956464,
-      input: 21903594,
-      output: 3519009
-    };
     const EUR = 0.92;
 
-    const USED_MODELS = [
-      {
-        name: "Gemini 4 Neon",
-        tokens: 291520462,
-        eur: ((12258625 / 1e6) * 3.00 + (277455020 / 1e6) * 0.15 + (1806817 / 1e6) * 15.00) * EUR,
-        color: "#818cf8"
+    const DEVICES = {
+      /* DESKTOP_DATA_START */
+      desktop: {
+        label: "Desktop",
+        updatedAt: "22/12/2026 18:03",
+        tok: {
+          cache: 342956464,
+          input: 21903594,
+          output: 3519009
+        },
+        models: [
+          {
+            name: "Gemini 4 Neon",
+            input: 12258625,
+            cache: 277455020,
+            output: 1806817,
+            inUsd: 3.00,
+            cacheUsd: 0.15,
+            outUsd: 15.00,
+            color: "#818cf8"
+          },
+          {
+            name: "Gemini 3.8 Flash",
+            input: 4317241,
+            cache: 32155811,
+            output: 1043637,
+            inUsd: 0.75,
+            cacheUsd: 0.0375,
+            outUsd: 3.75,
+            color: "#38bdf8"
+          },
+          {
+            name: "Gemini 3.8 Flash (tiered)",
+            input: 4283283,
+            cache: 27926268,
+            output: 507622,
+            inUsd: 0.75,
+            cacheUsd: 0.0375,
+            outUsd: 3.75,
+            color: "#34d399"
+          },
+          {
+            name: "Gemini 4 Helium",
+            input: 699735,
+            cache: 2820660,
+            output: 126571,
+            inUsd: 1.50,
+            cacheUsd: 0.075,
+            outUsd: 7.50,
+            color: "#f59e0b"
+          },
+          {
+            name: "Gemini 4 Hydrogen",
+            input: 344710,
+            cache: 2598705,
+            output: 34362,
+            inUsd: 1.50,
+            cacheUsd: 0.075,
+            outUsd: 7.50,
+            color: "#22d3ee"
+          }
+        ]
       },
-      {
-        name: "Gemini 3.8 Flash",
-        tokens: 37516689,
-        eur: ((4317241 / 1e6) * 0.75 + (32155811 / 1e6) * 0.0375 + (1043637 / 1e6) * 3.75) * EUR,
-        color: "#38bdf8"
+      /* DESKTOP_DATA_END */
+      /* LAPTOP_DATA_START */
+      laptop: {
+      "label": "Laptop",
+      "updatedAt": "24/12/2026 13:31",
+      "tok": {
+            "cache": 100248856,
+            "input": 12719705,
+            "output": 1453714
       },
-      {
-        name: "Gemini 3.8 Flash (tiered)",
-        tokens: 32717173,
-        eur: ((4283283 / 1e6) * 0.75 + (27926268 / 1e6) * 0.0375 + (507622 / 1e6) * 3.75) * EUR,
-        color: "#34d399"
-      },
-      {
-        name: "Gemini 4 Helium",
-        tokens: 3646966,
-        eur: ((699735 / 1e6) * 1.50 + (2820660 / 1e6) * 0.075 + (126571 / 1e6) * 7.50) * EUR,
-        color: "#f59e0b"
-      },
-      {
-        name: "Gemini 4 Hydrogen",
-        tokens: 2977777,
-        eur: ((344710 / 1e6) * 1.50 + (2598705 / 1e6) * 0.075 + (34362 / 1e6) * 7.50) * EUR,
-        color: "#22d3ee"
-      }
-    ];
+      "models": [
+            {
+                  "name": "Gemini 4 Neon",
+                  "input": 4372203,
+                  "cache": 35356759,
+                  "output": 651941,
+                  "inUsd": 3.0,
+                  "cacheUsd": 0.15,
+                  "outUsd": 15.0,
+                  "color": "#818cf8"
+            },
+            {
+                  "name": "Gemini 4 Argon",
+                  "input": 2988443,
+                  "cache": 36548029,
+                  "output": 423561,
+                  "inUsd": 3.0,
+                  "cacheUsd": 0.15,
+                  "outUsd": 15.0,
+                  "color": "#a78bfa"
+            },
+            {
+                  "name": "Gemini 4 Helium",
+                  "input": 3272553,
+                  "cache": 9599164,
+                  "output": 119908,
+                  "inUsd": 1.5,
+                  "cacheUsd": 0.075,
+                  "outUsd": 7.5,
+                  "color": "#f59e0b"
+            },
+            {
+                  "name": "Claude Sonnet 5.5",
+                  "input": 513312,
+                  "cache": 9741632,
+                  "output": 81486,
+                  "inUsd": 2.0,
+                  "cacheUsd": 0.1,
+                  "outUsd": 10.0,
+                  "color": "#fbbf24"
+            },
+            {
+                  "name": "Gemini 3.8 Flash (tiered)",
+                  "input": 642665,
+                  "cache": 6831999,
+                  "output": 115941,
+                  "inUsd": 0.75,
+                  "cacheUsd": 0.0375,
+                  "outUsd": 3.75,
+                  "color": "#34d399"
+            },
+            {
+                  "name": "Claude Opus 5.5",
+                  "input": 842609,
+                  "cache": 2005433,
+                  "output": 27916,
+                  "inUsd": 4.0,
+                  "cacheUsd": 0.2,
+                  "outUsd": 20.0,
+                  "color": "#f472b6"
+            },
+            {
+                  "name": "Gemini 4 Hydrogen",
+                  "input": 75592,
+                  "cache": 165840,
+                  "output": 32783,
+                  "inUsd": 1.5,
+                  "cacheUsd": 0.075,
+                  "outUsd": 7.5,
+                  "color": "#22d3ee"
+            },
+            {
+                  "name": "Gemini 3.8 Flash",
+                  "input": 12328,
+                  "cache": 0,
+                  "output": 178,
+                  "inUsd": 0.75,
+                  "cacheUsd": 0.0375,
+                  "outUsd": 3.75,
+                  "color": "#38bdf8"
+            }
+      ]
+}
+      /* LAPTOP_DATA_END */
+    };
 
-    const TOTAL_EUR = USED_MODELS.reduce((s, m) => s + m.eur, 0);
-
-    const RANK_MODELS = [
+    const RANK_MODELS_BASE = [
       { name: "GPT 6.3 Luna",    inUsd: 0.10, cacheUsd: 0.01,  outUsd: 0.50,  color: "#34d399" },
       { name: "DeepSeek V4 Pro", inUsd: 1.32, cacheUsd: 0.044, outUsd: 3.96,  color: "#2dd4bf" },
       { name: "GPT 6.1 Terra",   inUsd: 1.00, cacheUsd: 0.05,  outUsd: 5.00,  color: "#10b981" },
@@ -572,53 +745,118 @@
       { name: "Opus 5.5",        inUsd: 4.00, cacheUsd: 0.20,  outUsd: 20.00, color: "#f472b6" },
       { name: "Fable 5.2",       inUsd: 8.00, cacheUsd: 0.20,  outUsd: 40.00, color: "#fb7185" },
       { name: "GPT 6.3 Astra",   inUsd: 8.00, cacheUsd: 0.40,  outUsd: 40.00, color: "#f43f5e" }
-    ].map((m) => ({
-      ...m,
-      inEur: m.inUsd * EUR,
-      outEur: m.outUsd * EUR,
-      totalEur: (
-        (TOK.input / 1e6) * m.inUsd +
-        (TOK.cache / 1e6) * m.cacheUsd +
-        (TOK.output / 1e6) * m.outUsd
-      ) * EUR
-    }));
+    ];
 
     const fmtEur = (v) => "€ " + v.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtShort = (v) => v.toFixed(2).replace(".", ",");
     const fmtM = (n) => (n / 1e6).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + "M";
 
-    // Animate big number on load
-    const bigEl = document.getElementById("bigNumber");
-    const t0 = performance.now();
-    function tick(now) {
-      const p = Math.min(1, (now - t0) / 850);
-      const eased = 1 - Math.pow(1 - p, 3);
-      bigEl.textContent = Math.round(TOTAL * eased).toLocaleString("it-IT");
-      if (p < 1) requestAnimationFrame(tick);
-      else bigEl.textContent = TOTAL.toLocaleString("it-IT");
+    function modelEur(m) {
+      return ((m.input / 1e6) * m.inUsd + (m.cache / 1e6) * m.cacheUsd + (m.output / 1e6) * m.outUsd) * EUR;
     }
-    requestAnimationFrame(tick);
 
-    // --- PIE CHART ---
+    function buildViewData(deviceKey) {
+      const sources = deviceKey === "all" ? [DEVICES.desktop, DEVICES.laptop] : [DEVICES[deviceKey]];
+      const tok = { cache: 0, input: 0, output: 0 };
+      const merged = new Map();
+
+      for (const src of sources) {
+        tok.cache += src.tok.cache;
+        tok.input += src.tok.input;
+        tok.output += src.tok.output;
+        for (const m of src.models) {
+          const prev = merged.get(m.name);
+          if (prev) {
+            prev.input += m.input;
+            prev.cache += m.cache;
+            prev.output += m.output;
+          } else {
+            merged.set(m.name, { ...m });
+          }
+        }
+      }
+
+      const usedModels = Array.from(merged.values())
+        .map((m) => ({
+          ...m,
+          tokens: m.input + m.cache + m.output,
+          eur: modelEur(m)
+        }))
+        .sort((a, b) => b.tokens - a.tokens);
+
+      const total = tok.cache + tok.input + tok.output;
+      const totalEur = usedModels.reduce((s, m) => s + m.eur, 0);
+      const rankModels = RANK_MODELS_BASE.map((m) => ({
+        ...m,
+        inEur: m.inUsd * EUR,
+        outEur: m.outUsd * EUR,
+        totalEur: (
+          (tok.input / 1e6) * m.inUsd +
+          (tok.cache / 1e6) * m.cacheUsd +
+          (tok.output / 1e6) * m.outUsd
+        ) * EUR
+      }));
+
+      return { total, tok, usedModels, totalEur, rankModels };
+    }
+
+    // State
+    let currentDevice = "all";
     let pieMode = "tokens";
+    let selectedIdx = -1;
+    let currentView = buildViewData(currentDevice);
+    let animFrame = null;
+
+    // DOM refs
+    const bigEl = document.getElementById("bigNumber");
+    const valCache = document.getElementById("valCache");
+    const valInput = document.getElementById("valInput");
+    const valOutput = document.getElementById("valOutput");
+    const euroAmount = document.getElementById("euroAmount");
+    const euroCaption = document.getElementById("euroCaption");
     const pieSvg = document.getElementById("pieSvg");
     const pieLegend = document.getElementById("pieLegend");
     const pieCenterVal = document.getElementById("pieCenterVal");
     const pieCenterLbl = document.getElementById("pieCenterLbl");
+    const barChart = document.getElementById("barChart");
+    const footerNote = document.getElementById("footerNote");
+
+    // Populate device badges
+    const desktopTotal = DEVICES.desktop.tok.cache + DEVICES.desktop.tok.input + DEVICES.desktop.tok.output;
+    const laptopTotal = DEVICES.laptop.tok.cache + DEVICES.laptop.tok.input + DEVICES.laptop.tok.output;
+    document.getElementById("badgeAll").textContent = fmtM(desktopTotal + laptopTotal);
+    document.getElementById("badgeDesktop").textContent = fmtM(desktopTotal);
+    document.getElementById("badgeLaptop").textContent = fmtM(laptopTotal);
+
+    function animateBigNumber(fromVal, toVal) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const t0 = performance.now();
+      const dur = 550;
+      function tick(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const cur = Math.round(fromVal + (toVal - fromVal) * eased);
+        bigEl.textContent = cur.toLocaleString("it-IT");
+        if (p < 1) animFrame = requestAnimationFrame(tick);
+        else bigEl.textContent = toVal.toLocaleString("it-IT");
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
 
     function renderPie(hoverIdx = -1) {
+      const { total, totalEur, usedModels } = currentView;
       const cx = 110, cy = 110, r = 80;
       const circ = 2 * Math.PI * r;
-      const totalVal = pieMode === "tokens" ? TOTAL : TOTAL_EUR;
+      const totalVal = pieMode === "tokens" ? total : totalEur;
       let acc = 0;
 
       pieSvg.innerHTML =
         `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="26"></circle>` +
-        USED_MODELS.map((m, i) => {
+        usedModels.map((m, i) => {
           const val = pieMode === "tokens" ? m.tokens : m.eur;
-          const frac = val / totalVal;
+          const frac = totalVal > 0 ? val / totalVal : 0;
           const dash = frac * circ;
-          const gap = 3;
+          const gap = usedModels.length > 1 ? 3 : 0;
           const strokeLen = Math.max(0, dash - gap);
           const slice = `
             <circle
@@ -637,19 +875,21 @@
           return slice;
         }).join("");
 
-      if (hoverIdx >= 0) {
-        const m = USED_MODELS[hoverIdx];
-        const pct = pieMode === "tokens" ? (m.tokens / TOTAL) * 100 : (m.eur / TOTAL_EUR) * 100;
+      if (hoverIdx >= 0 && usedModels[hoverIdx]) {
+        const m = usedModels[hoverIdx];
+        const pct = totalVal > 0
+          ? (pieMode === "tokens" ? (m.tokens / total) * 100 : (m.eur / totalEur) * 100)
+          : 0;
         pieCenterVal.textContent = pct.toFixed(1).replace(".", ",") + "%";
         pieCenterLbl.textContent = m.name;
       } else {
-        pieCenterVal.textContent = pieMode === "tokens" ? "368,4M" : fmtEur(TOTAL_EUR);
+        pieCenterVal.textContent = pieMode === "tokens" ? fmtM(total) : fmtEur(totalEur);
         pieCenterLbl.textContent = pieMode === "tokens" ? "token totali" : "spesa reale";
       }
 
-      pieLegend.innerHTML = USED_MODELS.map((m, i) => {
-        const pctTok = (m.tokens / TOTAL) * 100;
-        const pctEur = (m.eur / TOTAL_EUR) * 100;
+      pieLegend.innerHTML = usedModels.map((m, i) => {
+        const pctTok = total > 0 ? (m.tokens / total) * 100 : 0;
+        const pctEur = totalEur > 0 ? (m.eur / totalEur) * 100 : 0;
         return `
           <div class="legend-card" data-idx="${i}">
             <div class="legend-left">
@@ -667,6 +907,61 @@
         `;
       }).join("");
     }
+
+    function renderBars() {
+      const { rankModels } = currentView;
+      const maxOut = Math.max(...rankModels.map((m) => m.outEur));
+      barChart.innerHTML = rankModels.map((m, i) => {
+        const pct = Math.max(3, (m.outEur / maxOut) * 100);
+        return `
+          <div class="bar-row ${selectedIdx === i ? "active" : ""}" data-idx="${i}">
+            <div class="bar-name">${m.name}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${m.color};"></div>
+            </div>
+            <div class="bar-val mono">€${fmtShort(m.inEur)} <span>/</span> €${fmtShort(m.outEur)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateEuroDisplay() {
+      if (selectedIdx >= 0 && currentView.rankModels[selectedIdx]) {
+        const m = currentView.rankModels[selectedIdx];
+        euroAmount.textContent = fmtEur(m.totalEur);
+        euroCaption.textContent = `Stima con 100% ${m.name}`;
+      } else {
+        euroAmount.textContent = fmtEur(currentView.totalEur);
+        const suffix = currentDevice === "all"
+          ? "Desktop + Laptop"
+          : (currentDevice === "desktop" ? "solo Desktop" : "solo Laptop");
+        euroCaption.textContent = `Mix reale usato · ${suffix}`;
+      }
+    }
+
+    function renderAll(animateFrom = 0) {
+      const { total, tok } = currentView;
+      animateBigNumber(animateFrom, total);
+      valCache.textContent = tok.cache.toLocaleString("it-IT");
+      valInput.textContent = tok.input.toLocaleString("it-IT");
+      valOutput.textContent = tok.output.toLocaleString("it-IT");
+      updateEuroDisplay();
+      renderPie();
+      renderBars();
+      const laptopUpd = DEVICES.laptop.updatedAt ? ` · Laptop aggiornato il ${DEVICES.laptop.updatedAt}` : "";
+      footerNote.textContent = `Contatore iniziato il 11/12/2026${laptopUpd}`;
+    }
+
+    // Event listeners
+    document.getElementById("deviceSwitch").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.dataset.device === currentDevice) return;
+      const prevTotal = currentView.total;
+      currentDevice = btn.dataset.device;
+      document.querySelectorAll("#deviceSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
+      currentView = buildViewData(currentDevice);
+      renderAll(prevTotal);
+    });
 
     document.getElementById("pieMode").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
@@ -687,48 +982,16 @@
     });
     pieLegend.addEventListener("mouseleave", () => renderPie(-1));
 
-    // --- SIMPLE SOLID BAR CHART (RIGHT) ---
-    const euroAmount = document.getElementById("euroAmount");
-    const euroCaption = document.getElementById("euroCaption");
-    const barChart = document.getElementById("barChart");
-    const maxOut = Math.max(...RANK_MODELS.map((m) => m.outEur));
-    let selectedIdx = -1;
-
-    function renderBars() {
-      barChart.innerHTML = RANK_MODELS.map((m, i) => {
-        const pct = Math.max(3, (m.outEur / maxOut) * 100);
-        return `
-          <div class="bar-row ${selectedIdx === i ? "active" : ""}" data-idx="${i}">
-            <div class="bar-name">${m.name}</div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${m.color};"></div>
-            </div>
-            <div class="bar-val mono">€${fmtShort(m.inEur)} <span>/</span> €${fmtShort(m.outEur)}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
     barChart.addEventListener("click", (e) => {
       const row = e.target.closest(".bar-row");
       if (!row) return;
       const idx = Number(row.dataset.idx);
-      if (selectedIdx === idx) {
-        selectedIdx = -1;
-        euroAmount.textContent = fmtEur(TOTAL_EUR);
-        euroCaption.textContent = "Mix reale usato";
-      } else {
-        selectedIdx = idx;
-        const m = RANK_MODELS[idx];
-        euroAmount.textContent = fmtEur(m.totalEur);
-        euroCaption.textContent = `Stima con 100% ${m.name}`;
-      }
+      selectedIdx = selectedIdx === idx ? -1 : idx;
+      updateEuroDisplay();
       renderBars();
     });
 
-    euroAmount.textContent = fmtEur(TOTAL_EUR);
-    renderPie();
-    renderBars();
+    renderAll(0);
   </script>
 </body>
 </html>
