@@ -49,47 +49,38 @@
       gap: 44px;
     }
 
-    /* Device Switcher */
-    .device-switch {
-      display: inline-flex;
+    /* Device Breakdown (same style as token breakdown) */
+    .device-breakdown {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 20px;
+      padding: 10px 20px;
+      border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px;
-      gap: 4px;
       backdrop-filter: blur(12px);
-      margin-bottom: 18px;
     }
 
-    .device-switch button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 7px 16px;
-      border-radius: 999px;
+    .device-breakdown .bd-item {
       cursor: pointer;
-      transition: all 0.16s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
     }
 
-    .device-switch button:hover {
-      color: var(--text);
+    .device-breakdown .bd-item:hover {
+      background: rgba(148, 163, 184, 0.10);
     }
 
-    .device-switch button.active {
-      background: rgba(56, 189, 248, 0.18);
-      color: #38bdf8;
-      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
+    .device-breakdown .bd-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.30);
     }
 
-    .device-badge {
-      font-size: 11px;
-      font-weight: 600;
-      opacity: 0.78;
+    .device-breakdown .bd-item.dimmed {
+      opacity: 0.45;
     }
 
     /* Center Hero */
@@ -487,18 +478,6 @@
   <main class="wrap">
     <!-- Center Hero -->
     <section class="hero">
-      <div class="device-switch" id="deviceSwitch">
-        <button data-device="all" class="active">
-          Tutti <span class="device-badge mono" id="badgeAll"></span>
-        </button>
-        <button data-device="desktop">
-          Desktop <span class="device-badge mono" id="badgeDesktop"></span>
-        </button>
-        <button data-device="laptop">
-          Laptop <span class="device-badge mono" id="badgeLaptop"></span>
-        </button>
-      </div>
-
       <div class="hero-pre">Riccardo ha usato</div>
       <div class="big-number mono" id="bigNumber">0</div>
       <div class="hero-post">token</div>
@@ -518,6 +497,19 @@
           <span class="bd-dot" style="background:#c084fc"></span>
           <span class="bd-label">output</span>
           <span class="bd-val mono" id="valOutput">0</span>
+        </div>
+      </div>
+
+      <div class="device-breakdown" id="deviceSwitch">
+        <div class="bd-item" data-device="desktop" title="Clicca per filtrare solo Desktop">
+          <span class="bd-dot" style="background:#38bdf8"></span>
+          <span class="bd-label">desktop</span>
+          <span class="bd-val mono" id="valDesktop">0</span>
+        </div>
+        <div class="bd-item" data-device="laptop" title="Clicca per filtrare solo Laptop">
+          <span class="bd-dot" style="background:#a78bfa"></span>
+          <span class="bd-label">laptop</span>
+          <span class="bd-val mono" id="valLaptop">0</span>
         </div>
       </div>
 
@@ -821,12 +813,11 @@
     const barChart = document.getElementById("barChart");
     const footerNote = document.getElementById("footerNote");
 
-    // Populate device badges
+    // Populate device totals
     const desktopTotal = DEVICES.desktop.tok.cache + DEVICES.desktop.tok.input + DEVICES.desktop.tok.output;
     const laptopTotal = DEVICES.laptop.tok.cache + DEVICES.laptop.tok.input + DEVICES.laptop.tok.output;
-    document.getElementById("badgeAll").textContent = fmtM(desktopTotal + laptopTotal);
-    document.getElementById("badgeDesktop").textContent = fmtM(desktopTotal);
-    document.getElementById("badgeLaptop").textContent = fmtM(laptopTotal);
+    document.getElementById("valDesktop").textContent = desktopTotal.toLocaleString("it-IT");
+    document.getElementById("valLaptop").textContent = laptopTotal.toLocaleString("it-IT");
 
     function animateBigNumber(fromVal, toVal) {
       if (animFrame) cancelAnimationFrame(animFrame);
@@ -954,11 +945,17 @@
 
     // Event listeners
     document.getElementById("deviceSwitch").addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (!btn || btn.dataset.device === currentDevice) return;
+      const item = e.target.closest(".bd-item");
+      if (!item) return;
+      const clicked = item.dataset.device;
+      const nextDevice = currentDevice === clicked ? "all" : clicked;
       const prevTotal = currentView.total;
-      currentDevice = btn.dataset.device;
-      document.querySelectorAll("#deviceSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
+      currentDevice = nextDevice;
+      document.querySelectorAll("#deviceSwitch .bd-item").forEach((el) => {
+        const isSel = el.dataset.device === currentDevice;
+        el.classList.toggle("active", isSel);
+        el.classList.toggle("dimmed", currentDevice !== "all" && !isSel);
+      });
       currentView = buildViewData(currentDevice);
       renderAll(prevTotal);
     });
