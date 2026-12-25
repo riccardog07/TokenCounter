@@ -323,6 +323,28 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      max-height: 226px;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+    }
+
+    .pie-legend::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .pie-legend::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .pie-legend::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+    }
+
+    .pie-legend::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
     }
 
     .legend-card {
@@ -334,6 +356,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-shrink: 0;
       transition: border-color 0.15s ease;
       cursor: pointer;
     }
@@ -834,7 +857,7 @@
       animFrame = requestAnimationFrame(tick);
     }
 
-    function renderPie(hoverIdx = -1) {
+    function renderPie(hoverIdx = -1, rebuildLegend = false) {
       const { total, totalEur, usedModels } = currentView;
       const cx = 110, cy = 110, r = 80;
       const circ = 2 * Math.PI * r;
@@ -878,25 +901,27 @@
         pieCenterLbl.textContent = pieMode === "tokens" ? "token totali" : "spesa reale";
       }
 
-      pieLegend.innerHTML = usedModels.map((m, i) => {
-        const pctTok = total > 0 ? (m.tokens / total) * 100 : 0;
-        const pctEur = totalEur > 0 ? (m.eur / totalEur) * 100 : 0;
-        return `
-          <div class="legend-card" data-idx="${i}">
-            <div class="legend-left">
-              <span class="legend-swatch" style="background:${m.color}"></span>
-              <div>
-                <div class="legend-name">${m.name}</div>
-                <div class="legend-sub mono">${fmtM(m.tokens)} · ${fmtEur(m.eur)}</div>
+      if (rebuildLegend || !pieLegend.children.length) {
+        pieLegend.innerHTML = usedModels.map((m, i) => {
+          const pctTok = total > 0 ? (m.tokens / total) * 100 : 0;
+          const pctEur = totalEur > 0 ? (m.eur / totalEur) * 100 : 0;
+          return `
+            <div class="legend-card" data-idx="${i}">
+              <div class="legend-left">
+                <span class="legend-swatch" style="background:${m.color}"></span>
+                <div>
+                  <div class="legend-name">${m.name}</div>
+                  <div class="legend-sub mono">${fmtM(m.tokens)} · ${fmtEur(m.eur)}</div>
+                </div>
+              </div>
+              <div class="legend-metrics mono">
+                <span class="pill pill-tok">${pctTok.toFixed(1).replace(".", ",")}% tok</span>
+                <span class="pill pill-eur">${pctEur.toFixed(1).replace(".", ",")}% €</span>
               </div>
             </div>
-            <div class="legend-metrics mono">
-              <span class="pill pill-tok">${pctTok.toFixed(1).replace(".", ",")}% tok</span>
-              <span class="pill pill-eur">${pctEur.toFixed(1).replace(".", ",")}% €</span>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
     }
 
     function renderBars() {
@@ -937,7 +962,7 @@
       valInput.textContent = tok.input.toLocaleString("it-IT");
       valOutput.textContent = tok.output.toLocaleString("it-IT");
       updateEuroDisplay();
-      renderPie();
+      renderPie(-1, true);
       renderBars();
       const laptopUpd = DEVICES.laptop.updatedAt ? ` · Laptop aggiornato il ${DEVICES.laptop.updatedAt}` : "";
       footerNote.textContent = `Contatore iniziato il 11/12/2026${laptopUpd}`;
